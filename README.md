@@ -139,9 +139,8 @@ As variáveis de conexão do backend com o Floci (RDS, SQS e S3) estão document
 ## Documentação e Roadmap
 
 - [Especificação Mestre (`docs/SPEC_MASTER.md`)](docs/SPEC_MASTER.md)
-- [Marco 01 — Infraestrutura Docker, Floci e Esqueleto do Backend](docs/01.md)
-- [Marco 02 — TypeORM, Migrations, Auth e Obras](docs/02.md)
-- [Marco 03 — Módulos Core (`stages` e `logs`) com Clean Architecture](docs/03.md)
-- [Marco 04 — Ocorrências (`incidents`), S3 Presigned URLs e SQS](docs/04.md)
-- [Marco 05 — Frontend Next.js (Auth, Obras e Dashboards)](docs/05.md)
-- [Marco 06 — Fluxo de Campo no Frontend e Testes E2E](docs/06.md)
+- [Marco 01 — Infraestrutura Docker, Floci e Esqueleto do Backend/Frontend](docs/01.md)
+- [Marco 02 — TypeORM, Auth, Obras (`sites`) + Login e Dashboard no Frontend](docs/02.md)
+- [Marco 03 — Etapas (`stages`) e Diário de Obra (`logs`) no Backend e Frontend](docs/03.md)
+- [Marco 04 — Ocorrências (`incidents`), Upload Direto S3 e SQS no Backend e Frontend](docs/04.md)
+- [Marco 05 — Testes E2E, Polimento Frontend e Validação Final](docs/05.md)
