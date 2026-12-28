@@ -1,0 +1,147 @@
+# Diário de Obras
+
+Sistema web para acompanhamento físico diário de obras e gestão de ocorrências críticas na construção civil, construído com **NestJS**, **Next.js** e infraestrutura AWS simulada localmente com **Floci**.
+
+> **Status atual:** **Marco 01** concluído (infraestrutura Docker, provisionamento AWS no Floci, IaC com Terraform, pipeline local de deploy e esqueleto observável do backend + placeholder do frontend). As especificações dos próximos marcos estão em [`docs/`](docs/SPEC_MASTER.md).
+
+---
+
+## Arquitetura
+
+O projeto simula localmente uma arquitetura em nuvem AWS usando **Floci** na rede Docker `daily-log-network`:
+
+| Componente | Tecnologia / Serviço AWS Simulado | Porta / Acesso |
+| :--- | :--- | :--- |
+| **Floci** (`daily-log-floci`) | Gateway AWS local (RDS, SQS, S3, ECR, ECS, CloudFront) | `4566` (API & UI), `7001-7099` (RDS TCP) |
+| **Backend** (`daily-log-backend`) | NestJS (Node 20 Alpine, TypeScript estrito, `nestjs-pino`) — simula **ECS** | `3001` |
+| **Frontend** (`daily-log-frontend`) | Next.js (App Router) — simula **ECS** (dev) ou **S3 + CloudFront** (estático) | `3000` (dev) / CloudFront (deploy) |
+
+### Recursos provisionados no Floci
+- **RDS PostgreSQL:** instância `daily-log-postgres-rds` (banco `daily_log_db`, usuário `postgres`).
+- **SQS:** fila principal `daily-log-critical-incidents-queue` com `RedrivePolicy` (`maxReceiveCount: 3`) apontando para a DLQ `daily-log-critical-incidents-dlq`.
+- **S3 (Evidências):** bucket `daily-log-incident-evidences` com CORS habilitado para uploads diretos via Presigned URLs.
+- **ECR, ECS e CloudFront** (via Terraform): repositório `daily-log-backend`, cluster `daily-log-cluster`, serviço `daily-log-backend-service`, bucket `daily-log-frontend-web` e distribuição CloudFront.
+
+---
+
+## Estrutura do Projeto
+
+```text
+diario-obra/
+├── backend/                     # API NestJS (esqueleto observável, healthcheck, config tipada)
+│   ├── src/
+│   │   ├── modules/health/      # Endpoint GET /health
+│   │   └── shared/              # Config, CorrelationIdMiddleware, Pino Logger, GlobalExceptionFilter
+│   ├── .env.example
+│   └── Dockerfile
+├── frontend/                    # Aplicação Next.js (placeholder inicial + export estático opcional)
+│   ├── src/app/
+│   ├── next.config.mjs
+│   └── Dockerfile
+├── infra/
+│   ├── terraform/               # IaC (providers.tf, variables.tf, main.tf, outputs.tf)
+│   ├── floci-init.sh            # Provisionamento automático para o perfil dev
+│   └── deploy-floci.ps1         # Pipeline local (Terraform + ECR + ECS + S3 + CloudFront)
+├── docs/                        # Especificação mestre e marcos 01 a 06
+├── docker-compose.yml
+└── .gitignore
+```
+
+---
+
+## Pré-requisitos
+
+- **Docker** e **Docker Compose** (ex.: Docker Desktop em execução).
+- *(Opcional)* **AWS CLI v2** no host para consultas manuais ao Floci (os scripts já executam `aws` e `terraform` via containers Docker).
+
+---
+
+## Como Rodar
+
+Existem **dois modos de execução** configurados no [`docker-compose.yml`](docker-compose.yml):
+
+### Modo 1: Desenvolvimento com Hot-Reload (Docker Compose `dev`)
+
+Sobe o Floci, executa o `floci-init` (provisionando RDS, SQS e S3) e inicia `backend` (`3001`) e `frontend` (`3000`) com hot-reload:
+
+```powershell
+docker compose --profile dev up --build
+```
+
+Para rodar em segundo plano:
+
+```powershell
+docker compose --profile dev up -d --build
+```
+
+### Modo 2: Fluxo Realista AWS no Floci (Terraform IaC + Pipeline CI/CD)
+
+Neste modo, apenas o container `floci` sobe no Compose, e o script [`infra/deploy-floci.ps1`](infra/deploy-floci.ps1) executa o fluxo completo de infraestrutura e deploy:
+
+1. **Suba apenas o Floci limpo** *(se já tiver rodado o Modo 1 antes, limpe o volume com `docker compose down -v` para evitar conflito de recursos já existentes com o Terraform)*:
+
+   ```powershell
+   docker compose up -d floci
+   ```
+
+2. **Execute o pipeline de deploy:**
+
+   ```powershell
+   .\infra\deploy-floci.ps1
+   ```
+
+   O script executa 5 etapas via containers (`hashicorp/terraform`, `amazon/aws-cli` e `node:20-alpine`):
+   1. `terraform init` e `terraform apply` (ECR, RDS, SQS/DLQ, S3, CloudFront e ECS).
+   2. Login no ECR do Floci, `docker build --target production` do backend e `docker push`.
+   3. Rolling deploy no ECS (`aws ecs update-service --force-new-deployment`).
+   4. Build estático do Next.js (`STATIC_EXPORT=true`) e `aws s3 sync` no bucket do frontend.
+   5. Invalidação de cache no CloudFront (`aws cloudfront create-invalidation --paths "/*"`).
+
+---
+
+## Validação e URLs Úteis
+
+- **Console Visual do Floci:** http://localhost:4566/_floci/ui
+- **Status dos serviços do Floci:** http://localhost:4566/_floci/health
+- **Frontend (modo dev):** http://localhost:3000
+- **Backend Healthcheck (com `x-correlation-id`):**
+
+  ```powershell
+  curl.exe -i -H "x-correlation-id: teste-daily-log-001" http://localhost:3001/health
+  ```
+
+### Inspecionar recursos no Floci via AWS CLI
+
+```powershell
+$env:AWS_ACCESS_KEY_ID="test"
+$env:AWS_SECRET_ACCESS_KEY="test"
+$env:AWS_DEFAULT_REGION="us-east-1"
+
+# RDS
+aws --endpoint-url http://localhost:4566 rds describe-db-instances --db-instance-identifier daily-log-postgres-rds
+
+# SQS
+aws --endpoint-url http://localhost:4566 sqs list-queues
+
+# S3 e CORS
+aws --endpoint-url http://localhost:4566 s3api list-buckets
+aws --endpoint-url http://localhost:4566 s3api get-bucket-cors --bucket daily-log-incident-evidences
+```
+
+---
+
+## Variáveis de Ambiente
+
+As variáveis de conexão do backend com o Floci (RDS, SQS e S3) estão documentadas em [`backend/.env.example`](backend/.env.example) e carregadas de forma tipada em [`backend/src/shared/config/env.config.ts`](backend/src/shared/config/env.config.ts).
+
+---
+
+## Documentação e Roadmap
+
+- [Especificação Mestre (`docs/SPEC_MASTER.md`)](docs/SPEC_MASTER.md)
+- [Marco 01 — Infraestrutura Docker, Floci e Esqueleto do Backend](docs/01.md)
+- [Marco 02 — TypeORM, Migrations, Auth e Obras](docs/02.md)
+- [Marco 03 — Módulos Core (`stages` e `logs`) com Clean Architecture](docs/03.md)
+- [Marco 04 — Ocorrências (`incidents`), S3 Presigned URLs e SQS](docs/04.md)
+- [Marco 05 — Frontend Next.js (Auth, Obras e Dashboards)](docs/05.md)
+- [Marco 06 — Fluxo de Campo no Frontend e Testes E2E](docs/06.md)
