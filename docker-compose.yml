@@ -1,0 +1,99 @@
+services:
+  floci:
+    image: floci/floci:latest-compat
+    container_name: daily-log-floci
+    ports:
+      - "4566:4566"
+      - "7001-7099:7001-7099"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-data:/app/data
+    environment:
+      - FLOCI_HOSTNAME=floci
+      - FLOCI_DOCKER_NETWORK=daily-log-network
+      - FLOCI_STORAGE_MODE=persistent
+      - FLOCI_STORAGE_PERSISTENT_PATH=/app/data
+      - FLOCI_RUN_AS_ROOT=true
+    networks:
+      - daily-log-network
+
+  floci-init:
+    profiles:
+      - dev
+    image: amazon/aws-cli:latest
+    container_name: daily-log-floci-init
+    depends_on:
+      - floci
+    volumes:
+      - ./infra/floci-init.sh:/init.sh:ro
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://floci:4566
+    entrypoint:
+      - /bin/sh
+      - -c
+      - "tr -d '\\r' < /init.sh > /tmp/init.sh && chmod +x /tmp/init.sh && /tmp/init.sh"
+    networks:
+      - daily-log-network
+    restart: "no"
+
+  backend:
+    profiles:
+      - dev
+    build:
+      context: ./backend
+      target: development
+    container_name: daily-log-backend
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - AWS_ENDPOINT_URL=http://floci:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - RDS_HOST=floci
+      - RDS_PORT=7001
+      - RDS_DB=daily_log_db
+      - RDS_USER=postgres
+      - RDS_PASSWORD=postgres
+      - SQS_INCIDENTS_QUEUE_URL=http://floci:4566/000000000000/daily-log-critical-incidents-queue
+      - S3_EVIDENCES_BUCKET=daily-log-incident-evidences
+    depends_on:
+      floci-init:
+        condition: service_completed_successfully
+    networks:
+      - daily-log-network
+
+  frontend:
+    profiles:
+      - dev
+    build:
+      context: ./frontend
+      target: development
+    container_name: daily-log-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - daily-log-network
+
+networks:
+  daily-log-network:
+    name: daily-log-network
+    driver: bridge
+
+volumes:
+  floci-data:
