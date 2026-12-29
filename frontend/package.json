@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
-    "start": "next start -H 0.0.0.0 -p 3000"
+    "start": "next start -H 0.0.0.0 -p 3000",
+    "generate:types": "openapi-typescript http://localhost:3001/api/docs-json -o src/types/api.d.ts"
   },
   "dependencies": {
     "next": "15.1.6",
@@ -16,6 +17,7 @@
     "@types/node": "^20.17.10",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
+    "openapi-typescript": "^7.4.4",
     "typescript": "^5.7.2"
   }
 }
