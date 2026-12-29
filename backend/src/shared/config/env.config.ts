@@ -3,6 +3,10 @@ import { registerAs } from '@nestjs/config';
 export interface AppConfig {
   nodeEnv: string;
   port: number;
+  jwt: {
+    secret: string;
+    expiresIn: string;
+  };
   aws: {
     endpointUrl: string;
     region: string;
@@ -29,6 +33,11 @@ export const appConfig = registerAs(
   (): AppConfig => ({
     nodeEnv: process.env.NODE_ENV ?? 'development',
     port: Number(process.env.PORT ?? 3001),
+    jwt: {
+      secret:
+        process.env.JWT_SECRET ?? 'dev-daily-log-jwt-secret-change-in-prod',
+      expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
+    },
     aws: {
       endpointUrl: process.env.AWS_ENDPOINT_URL ?? 'http://floci:4566',
       region: process.env.AWS_REGION ?? 'us-east-1',
