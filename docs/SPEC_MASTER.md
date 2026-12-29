@@ -79,9 +79,14 @@ erDiagram
 4. **Acompanhamento e encerramento (`ADMIN`):** o Engenheiro Coordenador monitora os dashboards de avanço e marca ocorrências como resolvidas (`RESOLVED`).
 
 ## 4. Diretrizes Arquiteturais e System Design (Obrigatórios)
-- **Arquitetura Híbrida (Monólito Modular):**
+- **Arquitetura Híbrida (Monólito Modular — Backend):**
   - Módulos Core (`stages`, `logs`, `incidents`): Clean Architecture Estrita (`Domain` puro sem decorators de framework -> `Application` UseCases -> `Infrastructure` TypeORM/AWS -> `Presentation` Controllers).
   - Módulos de Apoio (`auth`, `sites`, `shared`): Arquitetura Pragmática padrão NestJS.
+- **Arquitetura do Frontend (MVVM Leve com Custom Hooks):**
+  - `app/` e `components/`: **Views** declarativas e puras (sem chamadas `fetch` diretas; recebem estado e callbacks via props para facilitar testes unitários).
+  - `hooks/`: **ViewModels** (Custom Hooks gerenciando estado, loading, erros de API e ações de tela).
+  - `services/api.ts` e `types/api.d.ts`: camada de acesso HTTP e contratos gerados via OpenAPI.
+  - **Testes no Frontend:** arquitetura preparada para testes unitários de componentes/ViewModels, aplicados de forma seletiva apenas nos fluxos críticos (sem exigir cobertura total), confirmando com o usuário antes quais componentes testar.
 - **Conceitos de System Design Aplicados:**
   1. **Observabilidade:** `Correlation-ID` propagado via middleware HTTP, injetado em todos os logs JSON estruturados (`nestjs-pino`) e enviado como MessageAttribute nas mensagens SQS.
   2. **Transações Atômicas:** Criação de `DailyLog` e atualização do `completedPercentage` da `WorkStage` devem ocorrer na mesma transação (`DataSource.transaction` / `QueryRunner`).
