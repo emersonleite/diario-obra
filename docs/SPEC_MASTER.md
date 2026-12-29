@@ -88,6 +88,7 @@ erDiagram
   3. **Concorrência Otimista:** Uso de `@VersionColumn()` em `WorkStage` para impedir sobrescrita silenciosa de avanço físico simultâneo (retornando HTTP 409 Conflict).
   4. **Presigned URLs (S3):** Upload de fotos de ocorrências feito diretamente do Next.js para o bucket S3 no Floci usando URL assinada gerada pelo NestJS.
   5. **Idempotência no SQS:** Tabela de controle (`processed_messages`) no PostgreSQL para garantir que mensagens duplicadas na fila SQS não processem alertas duas vezes.
+  6. **Contrato de API (OpenAPI):** Backend expõe documentação Swagger (`/api/docs`) e schema OpenAPI (`/api/docs-json`) **somente em `NODE_ENV=development`**; o Frontend gera seus tipos TypeScript (`src/types/api.d.ts`) via `openapi-typescript`, mantendo os projetos desacoplados sem duplicação manual de contratos.
 
 ## 5. Regras de Geração de Código
 - TypeScript estrito (`strict: true`).

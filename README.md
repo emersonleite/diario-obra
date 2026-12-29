@@ -104,6 +104,13 @@ Neste modo, apenas o container `floci` sobe no Compose, e o script [`infra/deplo
 - **Console Visual do Floci:** http://localhost:4566/_floci/ui
 - **Status dos serviços do Floci:** http://localhost:4566/_floci/health
 - **Frontend (modo dev):** http://localhost:3000
+- **Backend Swagger UI (OpenAPI — apenas `NODE_ENV=development`):** http://localhost:3001/api/docs (schema JSON em `http://localhost:3001/api/docs-json`)
+- **Gerar tipos TypeScript no Frontend (a partir do OpenAPI do Backend):**
+
+  ```powershell
+  docker compose --profile dev exec frontend npm run generate:types
+  ```
+
 - **Backend Healthcheck (com `x-correlation-id`):**
 
   ```powershell
