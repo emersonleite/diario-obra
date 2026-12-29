@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module';
 import { appConfig } from './shared/config/env.config';
+import { DatabaseModule } from './shared/database/database.module';
 import { CorrelationIdMiddleware } from './shared/observability/correlation-id.middleware';
 import { AppLoggerModule } from './shared/observability/logger.module';
 
@@ -12,6 +13,7 @@ import { AppLoggerModule } from './shared/observability/logger.module';
       load: [appConfig],
     }),
     AppLoggerModule,
+    DatabaseModule,
     HealthModule,
   ],
 })
