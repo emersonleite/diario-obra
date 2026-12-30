@@ -79,9 +79,8 @@ erDiagram
 4. **Acompanhamento e encerramento (`ADMIN`):** o Engenheiro Coordenador monitora os dashboards de avanço e marca ocorrências como resolvidas (`RESOLVED`).
 
 ## 4. Diretrizes Arquiteturais e System Design (Obrigatórios)
-- **Arquitetura Híbrida (Monólito Modular — Backend):**
-  - Módulos Core (`stages`, `logs`, `incidents`): Clean Architecture Estrita (`Domain` puro sem decorators de framework -> `Application` UseCases -> `Infrastructure` TypeORM/AWS -> `Presentation` Controllers).
-  - Módulos de Apoio (`auth`, `sites`, `shared`): Arquitetura Pragmática padrão NestJS.
+- **Monólito Modular Pragmático (Backend NestJS):**
+  - Todos os módulos (`auth`, `sites`, `stages`, `logs`, `incidents`, `health`, `shared`) seguem a arquitetura pragmática padrão NestJS (`entities/`, `dto/`, `*.service.ts`, `*.controller.ts`, `*.module.ts`), mantendo regras de domínio bem encapsuladas nos Services/Entidades sem duplicar modelos `Domain <-> ORM`.
 - **Arquitetura do Frontend (MVVM Leve com Custom Hooks):**
   - `app/` e `components/`: **Views** declarativas e puras (sem chamadas `fetch` diretas; recebem estado e callbacks via props para facilitar testes unitários).
   - `hooks/`: **ViewModels** (Custom Hooks gerenciando estado, loading, erros de API e ações de tela).
@@ -97,6 +96,6 @@ erDiagram
 
 ## 5. Regras de Geração de Código
 - TypeScript estrito (`strict: true`).
-- **Sem prefixo `I` em interfaces:** nomeie contratos pelo papel semântico (ex.: `WorkStageRepository` no `domain/` e `TypeOrmWorkStageRepository` na `infrastructure/`).
+- **Sem prefixo `I` em interfaces:** nomeie contratos pelo papel semântico (ex.: `StorageService`, `SiteSummary`).
 - Código limpo, funções pequenas, nomes semânticos e tratamento global de exceções (Exception Filter).
 - Gere arquivos completos e prontos para rodar, sem omitir trechos com `// ... restante do código`.
