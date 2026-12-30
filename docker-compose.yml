@@ -54,6 +54,8 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3001
+      - CHOKIDAR_USEPOLLING=true
+      - TSC_WATCHFILE=UsePolling
       - JWT_SECRET=dev-daily-log-jwt-secret-change-in-prod
       - JWT_EXPIRES_IN=1d
       - AWS_ENDPOINT_URL=http://floci:4566
@@ -87,6 +89,7 @@ services:
       - /app/node_modules
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - WATCHPACK_POLLING=true
     depends_on:
       - backend
     networks:

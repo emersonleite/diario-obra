@@ -37,3 +37,9 @@ variable "backend_image_tag" {
   description = "Tag da imagem do backend no ECR"
   default     = "latest"
 }
+
+variable "frontend_image_tag" {
+  type        = string
+  description = "Tag da imagem do frontend no ECR"
+  default     = "latest"
+}

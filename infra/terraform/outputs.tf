@@ -1,5 +1,9 @@
-output "ecr_repository_url" {
+output "backend_ecr_repository_url" {
   value = aws_ecr_repository.backend.repository_url
+}
+
+output "frontend_ecr_repository_url" {
+  value = aws_ecr_repository.frontend.repository_url
 }
 
 output "rds_endpoint" {
@@ -14,14 +18,6 @@ output "s3_evidences_bucket" {
   value = aws_s3_bucket.evidences.bucket
 }
 
-output "s3_frontend_bucket" {
-  value = aws_s3_bucket.frontend.bucket
-}
-
-output "cloudfront_distribution_id" {
-  value = aws_cloudfront_distribution.frontend.id
-}
-
-output "cloudfront_domain_name" {
-  value = aws_cloudfront_distribution.frontend.domain_name
+output "ecs_cluster_name" {
+  value = aws_ecs_cluster.main.name
 }
