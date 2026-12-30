@@ -151,3 +151,4 @@ As variáveis de conexão do backend com o Floci (RDS, SQS e S3) estão document
 - [Marco 03 — Etapas (`stages`) e Diário de Obra (`logs`) no Backend e Frontend](docs/03.md)
 - [Marco 04 — Ocorrências (`incidents`), Upload Direto S3 e SQS no Backend e Frontend](docs/04.md)
 - [Marco 05 — Testes E2E, Polimento Frontend e Validação Final](docs/05.md)
+- [Marco 06 (Opcional) — Segurança: Migração do JWT para Cookie `HttpOnly`](docs/06.md)
