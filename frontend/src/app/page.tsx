@@ -1,8 +1,19 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { getAccessToken } from "@/services/auth-storage";
+
 export default function HomePage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace(getAccessToken() ? "/dashboard" : "/login");
+  }, [router]);
+
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>Diário de Obras</h1>
-      <p>Frontend placeholder (Marco 01) rodando na porta 3000.</p>
+    <main className="flex min-h-screen items-center justify-center">
+      <p className="text-sm text-slate-500">Redirecionando...</p>
     </main>
   );
 }
