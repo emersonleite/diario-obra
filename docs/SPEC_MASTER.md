@@ -8,12 +8,12 @@ Sistema web para acompanhamento físico diário de obras e gestão de ocorrênci
 
 ## 2. Topologia de Infraestrutura (Instâncias Separadas)
 Ambiente local orquestrado via Docker Compose e IaC simulando arquitetura AWS na rede `daily-log-network`:
-1. `floci` (Simulador AWS): Provê RDS (PostgreSQL), SQS (fila de alertas críticos + DLQ), S3 (armazenamento de fotos e hospedagem estática), ECR, ECS e CloudFront.
+1. `floci` (Simulador AWS): Provê RDS (PostgreSQL), SQS (fila de alertas críticos + DLQ), S3 (armazenamento de fotos), ECR e ECS.
 2. `backend` (Node/NestJS): API REST + Worker consumidor de fila. Comunica-se com o Floci via AWS SDK v3 e TypeORM. Roda com hot-reload no perfil `dev` do Compose ou via **ECR + ECS** no Floci.
-3. `frontend` (Next.js): Aplicação web desacoplada. Comunica-se exclusivamente com o `backend` via HTTP REST e faz upload direto ao S3 via Presigned URLs. Roda no perfil `dev` do Compose ou como export estático via **S3 + CloudFront** no Floci.
+3. `frontend` (Next.js): Aplicação web desacoplada (`output: 'standalone'`). Comunica-se exclusivamente com o `backend` via HTTP REST e faz upload direto ao S3 via Presigned URLs. Roda no perfil `dev` do Compose ou via **ECR + ECS** no Floci.
 4. **Provisionamento e Deploy:**
    - **Modo Dev (`--profile dev`):** `floci-init.sh` provisiona RDS, SQS e S3 automaticamente para desenvolvimento rápido.
-   - **Modo AWS Simulada (IaC + CI/CD):** **Terraform** (`infra/terraform/`) provisiona a infraestrutura de forma idempotente e `infra/deploy-floci.ps1` executa build/push no ECR, rolling deploy no ECS, sync no S3 e invalidação no CloudFront.
+   - **Modo AWS Simulada (IaC + CI/CD):** **Terraform** (`infra/terraform/`) provisiona a infraestrutura de forma idempotente e `infra/deploy-floci.ps1` executa build/push no ECR e rolling deploy no ECS para `backend` e `frontend`.
 
 ## 3. Modelo de Dados (4 Entidades Inter-relacionadas)
 1. `ConstructionSite` (Obra): id, name, location, status (PLANNING, IN_PROGRESS, COMPLETED — transição manual unidirecional), expectedEndDate.

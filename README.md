@@ -12,15 +12,15 @@ O projeto simula localmente uma arquitetura em nuvem AWS usando **Floci** na red
 
 | Componente | Tecnologia / Serviço AWS Simulado | Porta / Acesso |
 | :--- | :--- | :--- |
-| **Floci** (`daily-log-floci`) | Gateway AWS local (RDS, SQS, S3, ECR, ECS, CloudFront) | `4566` (API & UI), `7001-7099` (RDS TCP) |
+| **Floci** (`daily-log-floci`) | Gateway AWS local (RDS, SQS, S3, ECR, ECS) | `4566` (API & UI), `7001-7099` (RDS TCP) |
 | **Backend** (`daily-log-backend`) | NestJS (Node 20 Alpine, TypeScript estrito, `nestjs-pino`) — simula **ECS** | `3001` |
-| **Frontend** (`daily-log-frontend`) | Next.js (App Router) — simula **ECS** (dev) ou **S3 + CloudFront** (estático) | `3000` (dev) / CloudFront (deploy) |
+| **Frontend** (`daily-log-frontend`) | Next.js (App Router, `output: 'standalone'`) — simula **ECS** | `3000` |
 
 ### Recursos provisionados no Floci
 - **RDS PostgreSQL:** instância `daily-log-postgres-rds` (banco `daily_log_db`, usuário `postgres`).
 - **SQS:** fila principal `daily-log-critical-incidents-queue` com `RedrivePolicy` (`maxReceiveCount: 3`) apontando para a DLQ `daily-log-critical-incidents-dlq`.
 - **S3 (Evidências):** bucket `daily-log-incident-evidences` com CORS habilitado para uploads diretos via Presigned URLs.
-- **ECR, ECS e CloudFront** (via Terraform): repositório `daily-log-backend`, cluster `daily-log-cluster`, serviço `daily-log-backend-service`, bucket `daily-log-frontend-web` e distribuição CloudFront.
+- **ECR e ECS** (via Terraform): repositórios `daily-log-backend` e `daily-log-frontend`, cluster `daily-log-cluster` e serviços `daily-log-backend-service` e `daily-log-frontend-service`.
 
 ---
 
@@ -34,14 +34,14 @@ diario-obra/
 │   │   └── shared/              # Config, CorrelationIdMiddleware, Pino Logger, GlobalExceptionFilter
 │   ├── .env.example
 │   └── Dockerfile
-├── frontend/                    # Aplicação Next.js (placeholder inicial + export estático opcional)
+├── frontend/                    # Aplicação Next.js (App Router, standalone para ECS)
 │   ├── src/app/
 │   ├── next.config.mjs
 │   └── Dockerfile
 ├── infra/
 │   ├── terraform/               # IaC (providers.tf, variables.tf, main.tf, outputs.tf)
 │   ├── floci-init.sh            # Provisionamento automático para o perfil dev
-│   └── deploy-floci.ps1         # Pipeline local (Terraform + ECR + ECS + S3 + CloudFront)
+│   └── deploy-floci.ps1         # Pipeline local (Terraform + ECR + ECS)
 ├── docs/                        # Especificação mestre e marcos 01 a 06
 ├── docker-compose.yml
 └── .gitignore
@@ -90,12 +90,12 @@ Neste modo, apenas o container `floci` sobe no Compose, e o script [`infra/deplo
    .\infra\deploy-floci.ps1
    ```
 
-   O script executa 5 etapas via containers (`hashicorp/terraform`, `amazon/aws-cli` e `node:20-alpine`):
-   1. `terraform init` e `terraform apply` (ECR, RDS, SQS/DLQ, S3, CloudFront e ECS).
-   2. Login no ECR do Floci, `docker build --target production` do backend e `docker push`.
-   3. Rolling deploy no ECS (`aws ecs update-service --force-new-deployment`).
-   4. Build estático do Next.js (`STATIC_EXPORT=true`) e `aws s3 sync` no bucket do frontend.
-   5. Invalidação de cache no CloudFront (`aws cloudfront create-invalidation --paths "/*"`).
+   O script executa 5 etapas via containers (`hashicorp/terraform` e `amazon/aws-cli`):
+   1. `terraform init` e `terraform apply` (ECR, RDS, SQS/DLQ, S3 e ECS).
+   2. Login no ECR do Floci.
+   3. `docker build --target production` e `docker push` do backend para o ECR.
+   4. `docker build --target production` e `docker push` do frontend (`output: 'standalone'`) para o ECR.
+   5. Rolling deploy no ECS (`aws ecs update-service --force-new-deployment`) para `backend` e `frontend`.
 
 ---
 
