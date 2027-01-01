@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { LogsModule } from './modules/logs/logs.module';
 import { SitesModule } from './modules/sites/sites.module';
 import { StagesModule } from './modules/stages/stages.module';
 import { appConfig } from './shared/config/env.config';
@@ -20,6 +21,7 @@ import { AppLoggerModule } from './shared/observability/logger.module';
     AuthModule,
     SitesModule,
     StagesModule,
+    LogsModule,
     HealthModule,
   ],
 })
