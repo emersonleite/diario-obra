@@ -97,5 +97,7 @@ erDiagram
 ## 5. Regras de Geração de Código
 - TypeScript estrito (`strict: true`).
 - **Sem prefixo `I` em interfaces:** nomeie contratos pelo papel semântico (ex.: `StorageService`, `SiteSummary`).
+- **Sem `if (...) return;` inline:** sempre utilize chaves `{ ... }` em blocos `if`.
+- **Sem números mágicos ou strings soltas:** use `enum` ou constantes nomeadas (ex.: `HttpStatus` no backend e `HttpStatusCode` no frontend).
 - Código limpo, funções pequenas, nomes semânticos e tratamento global de exceções (Exception Filter).
 - Gere arquivos completos e prontos para rodar, sem omitir trechos com `// ... restante do código`.

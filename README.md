@@ -146,6 +146,7 @@ As variáveis de conexão do backend com o Floci (RDS, SQS e S3) estão document
 ## Documentação e Roadmap
 
 - [Especificação Mestre (`docs/SPEC_MASTER.md`)](docs/SPEC_MASTER.md)
+- [Histórico de Mudanças e Decisões (`docs/CHANGELOG_DECISOES.md`)](docs/CHANGELOG_DECISOES.md)
 - [Marco 01 — Infraestrutura Docker, Floci e Esqueleto do Backend/Frontend](docs/01.md)
 - [Marco 02 — TypeORM, Auth, Obras (`sites`) + Login e Dashboard no Frontend](docs/02.md)
 - [Marco 03 — Etapas (`stages`) e Diário de Obra (`logs`) no Backend e Frontend](docs/03.md)
