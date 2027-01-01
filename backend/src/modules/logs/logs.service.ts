@@ -14,6 +14,8 @@ import { CreateDailyLogDto } from './dto/create-daily-log.dto';
 import { DailyLogResponseDto } from './dto/daily-log-response.dto';
 import { DailyLog } from './entities/daily-log.entity';
 
+const PG_UNIQUE_VIOLATION = '23505';
+
 @Injectable()
 export class LogsService {
   private readonly logger = new Logger(LogsService.name);
@@ -83,7 +85,8 @@ export class LogsService {
       } catch (error) {
         if (
           error instanceof QueryFailedError &&
-          (error as QueryFailedError & { code?: string }).code === '23505'
+          (error as QueryFailedError & { code?: string }).code ===
+            PG_UNIQUE_VIOLATION
         ) {
           throw new ConflictException(
             `A daily log already exists for stage ${dto.stageId} on ${dto.date}`,

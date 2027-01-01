@@ -44,8 +44,12 @@ describe('LogsService', () => {
 
     const managerMock = {
       getRepository: jest.fn((entity: unknown) => {
-        if (entity === WorkStage) return stageRepoMock;
-        if (entity === DailyLog) return txLogRepoMock;
+        if (entity === WorkStage) {
+          return stageRepoMock;
+        }
+        if (entity === DailyLog) {
+          return txLogRepoMock;
+        }
         return null;
       }),
     };
