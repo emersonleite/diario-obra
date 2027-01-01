@@ -8,6 +8,7 @@ import {
   getStoredUser,
 } from "@/services/auth-storage";
 import type { AuthUser } from "@/types/contracts";
+import { RoleCode } from "@/types/http-status.enum";
 
 interface UseAuthOptions {
   requireAuth?: boolean;
@@ -44,7 +45,7 @@ export function useAuth(options: UseAuthOptions = {}) {
 
   return {
     user,
-    isAdmin: user?.role === "ADMIN",
+    isAdmin: user?.role === RoleCode.ADMIN,
     isChecking,
     logout,
   };

@@ -1,3 +1,4 @@
+import { HttpStatusCode } from '@/types/http-status.enum';
 import { clearAuthSession, getAccessToken } from './auth-storage';
 
 const API_BASE_URL =
@@ -74,7 +75,11 @@ async function request<T>(
       // keep fallback HTTP message
     }
 
-    if (response.status === 401 && !skipAuth && typeof window !== 'undefined') {
+    if (
+      response.status === HttpStatusCode.UNAUTHORIZED &&
+      !skipAuth &&
+      typeof window !== 'undefined'
+    ) {
       clearAuthSession();
       window.location.href = '/login';
     }
@@ -82,7 +87,7 @@ async function request<T>(
     throw new ApiError(response.status, message, respCorrelationId);
   }
 
-  if (response.status === 204) {
+  if (response.status === HttpStatusCode.NO_CONTENT) {
     return undefined as T;
   }
 

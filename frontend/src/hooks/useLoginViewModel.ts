@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { ApiError, api } from '@/services/api';
 import { getAccessToken, saveAuthSession } from '@/services/auth-storage';
 import type { AuthResponse, LoginPayload } from '@/types/contracts';
+import { HttpStatusCode } from '@/types/http-status.enum';
 
 export function useLoginViewModel() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export function useLoginViewModel() {
     } catch (err) {
       if (err instanceof ApiError) {
         setError(
-          err.statusCode === 401
+          err.statusCode === HttpStatusCode.UNAUTHORIZED
             ? 'E-mail ou senha inválidos.'
             : err.message,
         );

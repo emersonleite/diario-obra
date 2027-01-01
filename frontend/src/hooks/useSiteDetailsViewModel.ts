@@ -59,7 +59,9 @@ export function useSiteDetailsViewModel(siteId: string, canLoad: boolean) {
   );
 
   const overallProgressPercentage = useMemo(() => {
-    if (stages.length === 0) return 0;
+    if (stages.length === 0) {
+      return 0;
+    }
     const weighted = stages.reduce(
       (sum, s) => sum + (s.plannedPercentage * s.completedPercentage) / 100,
       0,

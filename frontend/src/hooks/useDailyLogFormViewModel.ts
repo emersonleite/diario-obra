@@ -9,6 +9,7 @@ import type {
   WeatherCondition,
   WorkStage,
 } from "@/types/contracts";
+import { HttpStatusCode } from "@/types/http-status.enum";
 
 function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -67,7 +68,9 @@ export function useDailyLogFormViewModel(siteId: string, canLoad: boolean) {
   );
 
   const remainingToComplete = useMemo(() => {
-    if (!selectedStage) return 100;
+    if (!selectedStage) {
+      return 100;
+    }
     return Number(
       Math.max(0, 100 - selectedStage.completedPercentage).toFixed(2),
     );
@@ -75,7 +78,9 @@ export function useDailyLogFormViewModel(siteId: string, canLoad: boolean) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedStage) return;
+    if (!selectedStage) {
+      return;
+    }
 
     setSubmitError(null);
     setIsSubmitting(true);
@@ -93,7 +98,7 @@ export function useDailyLogFormViewModel(siteId: string, canLoad: boolean) {
       router.push(`/sites/${siteId}`);
     } catch (err) {
       if (err instanceof ApiError) {
-        if (err.statusCode === 409) {
+        if (err.statusCode === HttpStatusCode.CONFLICT) {
           setSubmitError(
             "Conflito: já existe um diário para esta etapa nesta data ou a etapa foi atualizada por outro usuário. Recarregue os dados e tente novamente.",
           );
