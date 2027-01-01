@@ -2,7 +2,7 @@
 
 Sistema web para acompanhamento físico diário de obras e gestão de ocorrências críticas na construção civil, construído com **NestJS**, **Next.js** e infraestrutura AWS simulada localmente com **Floci**.
 
-> **Status atual:** **Marco 01** concluído (infraestrutura Docker, provisionamento AWS no Floci, IaC com Terraform, pipeline local de deploy e esqueleto observável do backend + placeholder do frontend). As especificações dos próximos marcos estão em [`docs/`](docs/SPEC_MASTER.md).
+> **Status atual:** **Marcos 01, 02 e 03** concluídos (infraestrutura Floci + Terraform + ECS, autenticação JWT, obras, etapas com concorrência otimista, diário de obra transacional e telas `/login`, `/dashboard`, `/sites/[id]` e `/sites/[id]/logs/new`). Próximo passo: **Marco 04** ([`docs/04.md`](docs/04.md)).
 
 ---
 
