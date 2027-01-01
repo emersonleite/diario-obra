@@ -90,6 +90,42 @@ export interface paths {
         patch: operations["SitesController_updateStatus"];
         trace?: never;
     };
+    "/sites/{siteId}/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista as etapas de uma obra */
+        get: operations["StagesController_findAll"];
+        put?: never;
+        /** Cria uma etapa para a obra (restrito a ADMIN) */
+        post: operations["StagesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sites/{siteId}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os diários de obra de uma obra */
+        get: operations["LogsController_findAll"];
+        put?: never;
+        /** Registra diário de obra e atualiza avanço da etapa atomicamente */
+        post: operations["LogsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -190,6 +226,84 @@ export interface components {
              * @enum {string}
              */
             status: "PLANNING" | "IN_PROGRESS" | "COMPLETED";
+        };
+        CreateStageDto: {
+            /** @example Fundação */
+            name: string;
+            /** @example 25 */
+            plannedPercentage: number;
+        };
+        StageResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            siteId: string;
+            /** @example Fundação */
+            name: string;
+            /** @example 25 */
+            plannedPercentage: number;
+            /** @example 0 */
+            completedPercentage: number;
+            /** @example 1 */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CreateDailyLogDto: {
+            /** Format: uuid */
+            stageId: string;
+            /**
+             * Format: date
+             * @example 2026-12-30
+             */
+            date: string;
+            /**
+             * @example SUNNY
+             * @enum {string}
+             */
+            weather: "SUNNY" | "CLOUDY" | "RAINY";
+            /** @example 12 */
+            workforceCount: number;
+            /** @example 15 */
+            progressDelta: number;
+            /** @example Concretagem das sapatas concluída sem intercorrências. */
+            notes?: string;
+            /**
+             * @description Versão esperada da etapa para controle de concorrência otimista
+             * @example 1
+             */
+            expectedStageVersion?: number;
+        };
+        DailyLogResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stageId: string;
+            /** @example Fundação */
+            stageName: string;
+            /** Format: uuid */
+            authorId: string;
+            /** @example Mestre de Obra */
+            authorName: string;
+            /**
+             * Format: date
+             * @example 2026-12-30
+             */
+            date: string;
+            /** @enum {string} */
+            weather: "SUNNY" | "CLOUDY" | "RAINY";
+            /** @example 12 */
+            workforceCount: number;
+            /** @example 15 */
+            progressDelta: number;
+            /** @example Concretagem concluída. */
+            notes: string;
+            /** Format: date-time */
+            createdAt: string;
         };
     };
     responses: never;
@@ -379,6 +493,154 @@ export interface operations {
             };
             /** @description Construction site not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StagesController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageResponseDto"][];
+                };
+            };
+            /** @description Construction site not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StagesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageResponseDto"];
+                };
+            };
+            /** @description Total planned percentage exceeds 100% */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role permissions */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Construction site not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LogsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyLogResponseDto"][];
+                };
+            };
+            /** @description Construction site not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LogsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDailyLogDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyLogResponseDto"];
+                };
+            };
+            /** @description Progress exceeds 100% or stage does not belong to site */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Site or stage not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Duplicate daily log for (stageId, date) or optimistic concurrency conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
