@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, Calendar, MapPin } from 'lucide-react';
+import { ArrowRight, Calendar, ExternalLink, MapPin } from 'lucide-react';
+import Link from 'next/link';
 import type { Site, SiteStatus } from '@/types/contracts';
 
 interface SiteCardProps {
@@ -66,8 +67,16 @@ export function SiteCard({
         </div>
       </div>
 
-      {isAdmin && nextTransition && (
-        <div className="mt-4 border-t border-slate-100 pt-3">
+      <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3">
+        <Link
+          href={`/sites/${site.id}`}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          Ver Detalhes
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
+
+        {isAdmin && nextTransition && (
           <button
             type="button"
             disabled={isUpdating}
@@ -77,8 +86,8 @@ export function SiteCard({
             {isUpdating ? 'Atualizando...' : nextTransition.label}
             {!isUpdating && <ArrowRight className="h-3.5 w-3.5" />}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }
